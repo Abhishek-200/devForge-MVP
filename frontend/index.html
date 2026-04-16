@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DevForge</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+        }
+        h1 { color: #38bdf8; }
+        input {
+            padding: 10px;
+            width: 200px;
+            margin: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #38bdf8;
+            border: none;
+            color: black;
+            cursor: pointer;
+        }
+        .card {
+            background: #1e293b;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1> DevForge Platform</h1>
+
+<div class="card">
+    <input id="app" placeholder="python / node / nginx">
+    <button onclick="deploy()">Deploy</button>
+</div>
+
+<div class="card">
+    <h2>Deployment History</h2>
+    <ul id="history"></ul>
+</div>
+
+<script>
+const API = "http://13.232.223.135:8000";
+
+async function deploy() {
+    const app = document.getElementById("app").value;
+
+    await fetch(`${API}/deploy`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({app})
+    });
+
+    loadHistory();
+}
+
+async function loadHistory() {
+    const res = await fetch(`${API}/history`);
+    const data = await res.json();
+
+    const list = document.getElementById("history");
+    list.innerHTML = "";
+
+    data.forEach(item => {
+        const li = document.createElement("li");
+        li.innerText = item[1];
+        list.appendChild(li);
+    });
+}
+
+loadHistory();
+</script>
+
+</body>
+</html>
